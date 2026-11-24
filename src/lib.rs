@@ -621,6 +621,7 @@ impl NumberFormat {
     #[inline]
     pub fn fmt_u_str<Number: LowerExp + Display>(&mut self, number: Number) -> &str {
         let mut out = mem::take(&mut self.out);
+        out.clear();
         match core::format_to(number, self, self.sym(), &mut out) {
             Ok(_) => {}
             Err(e) => {

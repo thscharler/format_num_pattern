@@ -1,3 +1,7 @@
+# 0.9.7
+
+* fix fmt_u_str()  @&/()=?
+
 # 0.9.6
 
 * feat: add fmt_u_str() which uses in internal buffer. 
