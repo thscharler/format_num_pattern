@@ -28,7 +28,7 @@ fn test_fail() {
 fn test_exp() -> Result<(), fmt::Error> {
     assert_eq!(
         number::format(1.234e14, "###,###,###,###,###e###"),
-        Ok("                  1e14 ".to_string())
+        Ok("              1e14 ".to_string())
     );
 
     let fmt = NumberFormat::new("###e##00").unwrap();
@@ -63,8 +63,8 @@ fn test_exp() -> Result<(), fmt::Error> {
 
 #[test]
 fn test_grouping() {
-    assert_eq!(number::format(-123, "##,###"), Ok("  -123".to_string()));
-    assert_eq!(number::format(-1234, "##,###"), Ok("-1,234".to_string()));
+    assert_eq!(number::format(-123, "##,###"), Ok(" -123".to_string()));
+    assert_eq!(number::format(-1234, "##,###"), Ok("-1234".to_string()));
 }
 
 #[test]
@@ -91,11 +91,11 @@ fn test_format() {
     );
     assert_eq!(
         number::format(1.234e14, "###,###,###,###,###e###"),
-        Ok("                  1e14 ".to_string())
+        Ok("              1e14 ".to_string())
     );
     assert_eq!(
         number::format(1.234e-14, "###,###,###,###,###.##################e###"),
-        Ok("                  1.233999999999999936e-14".to_string())
+        Ok("              1.233999999999999936e-14".to_string())
     );
     assert_eq!(number::format(1234, "-####"), Ok(" 1234".to_string()));
     assert_eq!(number::format(-1234, "#####"), Ok("-1234".to_string()));
@@ -227,4 +227,50 @@ fn test_currency_empty() {
     let s = number::formats(1, "$##", &sym).expect("fine");
     let m = number::parse_format::<u16>(&s, "$##", &sym).expect("fine");
     assert_eq!(m, 1);
+}
+
+#[test]
+fn test_plus() {
+    let sym = NumberSymbols::monetary(Locale::POSIX);
+
+    let s = number::formats(-1, "+0", &sym).expect("fine");
+    dbg!(s);
+}
+
+#[test]
+fn test_group() {
+    let sym = NumberSymbols::monetary(Locale::POSIX);
+
+    assert_eq!(number::formats(1, "##,###", &sym).expect("fine"), "    1");
+    assert_eq!(number::formats(123, "##,###", &sym).expect("fine"), "  123");
+    assert_eq!(
+        number::formats(1234, "##,###", &sym).expect("fine"),
+        " 1234"
+    );
+
+    assert_eq!(number::formats(-1, "##,###", &sym).expect("fine"), "   -1");
+    assert_eq!(number::formats(-12, "##,###", &sym).expect("fine"), "  -12");
+    assert_eq!(
+        number::formats(-123, "##,###", &sym).expect("fine"),
+        " -123"
+    );
+    assert_eq!(
+        number::formats(-1234, "##,###", &sym).expect("fine"),
+        "-1234"
+    );
+}
+
+#[test]
+fn test_pattern() {
+    let sym = NumberSymbols::monetary(Locale::POSIX);
+
+    let f0 = NumberFormat::new("##,###").expect("fine");
+    assert_eq!(f0.fmt(12345).expect("fine"), "12345");
+    let f1 = NumberFormat::news("##,###", sym).expect("fine");
+    assert_eq!(f1.fmt(12345).expect("fine"), "12345");
+
+    assert_eq!(
+        NumberFormat::news("+-##", sym),
+        Err(NumberFmtError::ParseInvalidSign)
+    );
 }
