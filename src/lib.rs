@@ -149,6 +149,8 @@ impl CurrencySym {
         let src = src.as_bytes();
         let src_len = src.len();
 
+        assert!(src_len <= 16);
+
         let mut i = 0;
         while i < src_len && i < 16 {
             sym[i] = src[i];
