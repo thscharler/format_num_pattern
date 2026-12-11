@@ -324,7 +324,7 @@ impl Display for NumberFormat {
                 Token::Digit(_, _) => write!(f, "9")?,
                 Token::Numeric(_, _, _) => write!(f, "#")?,
                 Token::SignInt => write!(f, "-")?,
-                Token::PlusInt => write!(f, "-")?,
+                Token::PlusInt => write!(f, "+")?,
                 Token::DecimalSep => write!(f, ".")?,
                 Token::DecimalSepAlways => write!(f, ":")?,
                 Token::GroupingSep(_, _) => write!(f, ",")?,
@@ -335,7 +335,7 @@ impl Display for NumberFormat {
                 Token::Currency => write!(f, "$")?,
                 Token::Separator(c) => {
                     if *c < '\u{0100}' {
-                        write!(f, "\\ ")?;
+                        write!(f, "\\")?;
                     }
                     write!(f, "{}", *c)?;
                 }
