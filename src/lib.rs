@@ -896,7 +896,10 @@ pub mod core {
             if t.is_none() && c.is_some() {
                 return Err(NumberFmtError::Parse);
             } else if t.is_some() && c.is_none() {
-                if matches!(t, Some(Token::Currency)) && sym.currency_sym.is_empty() {
+                if matches!(t, Some(Token::Currency))
+                    && sym.currency_sym.is_empty()
+                    && it.next().is_none()
+                {
                     // special case: empty currency at end of string.
                     break;
                 } else {
