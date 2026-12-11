@@ -204,15 +204,14 @@ enum Mode {
 /// Numeric has an extra flag, to mark if a sign at this position is possible.
 /// Next to a grouping separator there can be no sign, it will be at the position
 /// of the grouping separator.
-#[allow(variant_size_differences)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Token {
     /// Mask char "0". Digit or 0
-    Digit0(Mode, u32),
+    Digit0(Mode, u8),
     /// Mask char "9". Digit or space
-    Digit(Mode, u32),
+    Digit(Mode, u8),
     /// Mask char "#". Digit or sign or space
-    Numeric(Mode, u32, bool),
+    Numeric(Mode, u8, bool),
     /// Mask char "-". Integer sign.
     SignInt,
     /// Mask char "+". Integer sign.
@@ -222,7 +221,7 @@ enum Token {
     /// Mask char ":". Decimal separator, always displayed.
     DecimalSepAlways,
     /// Mask char ",". Grouping separator.
-    GroupingSep(u32, bool),
+    GroupingSep(u8, bool),
     /// Mask char "E". Exponent separator.
     ExponentUpper,
     /// Mask char "e". Exponent separator.
@@ -241,18 +240,18 @@ enum Token {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct NumberFormat {
     /// Minimum position where a sign can be placed. Just left of a `Token::Digit0`
-    min_int_sign: u32,
+    min_int_sign: u8,
     /// Number of integer digits.
-    len_int: u32,
+    len_int: u8,
 
     /// Decides which std-format is used. If true it's `{:e}` otherwise plain `{}`
     has_exp: bool,
     /// Has an exponent with a '0' pattern.
     has_exp_0: bool,
     /// Minimum position where a sign can be placed. Just left of a `Token::Digit0`
-    min_exp_sign: u32,
+    min_exp_sign: u8,
     /// Number of exponent digits
-    len_exp: u32,
+    len_exp: u8,
 
     /// Has a fraction with a '0' pattern.
     has_frac_0: bool,
@@ -360,6 +359,10 @@ impl NumberFormat {
 
     /// New format from token-array.
     fn news_tok(mut pattern: Vec<Token>, sym: NumberSymbols) -> Result<Self, NumberFmtError> {
+        if pattern.len() >= 256 {
+            return Err(NumberFmtError::Fmt);
+        }
+
         let mut has_exp = false;
         let mut has_exp_0 = false;
         let mut has_dec_sep = false;
@@ -777,8 +780,6 @@ define_fmt!(Decimal);
 
 pub mod core {
     use crate::{Mode, NumberFmtError, NumberFormat, NumberSymbols, Token};
-    #[allow(unused_imports)]
-    use log::debug;
     use memchr::memchr;
     use std::cell::Cell;
     use std::cmp::max;
@@ -860,7 +861,6 @@ pub mod core {
     }
 
     /// Unmap the formatted string back to a format that `f64::parse()` can understand.
-    #[allow(clippy::if_same_then_else)]
     pub fn unmap_num<W: FmtWrite>(
         formatted: &str,
         format: &NumberFormat,
@@ -1136,6 +1136,10 @@ pub mod core {
         sym: &NumberSymbols,
         out: &mut W,
     ) -> Result<(), NumberFmtError> {
+        if raw.len() >= 256 {
+            return Err(NumberFmtError::Parse);
+        }
+
         let (raw_sign, raw_int, raw_frac, raw_exp_sign, raw_exp) = split_num(raw);
 
         // locale mapping
@@ -1153,7 +1157,7 @@ pub mod core {
 
         // integer
         let int = raw_int.as_bytes();
-        let len_int = int.len() as u32;
+        let len_int = int.len() as u8;
         if len_int > format.len_int {
             return Err(NumberFmtError::FmtLenInt);
         }
@@ -1167,14 +1171,14 @@ pub mod core {
 
         // fraction
         let frac = raw_frac.as_bytes();
-        let len_frac = frac.len() as u32;
+        let len_frac = frac.len() as u8;
 
         // exponent sign
-        let len_exp_sign = raw_exp_sign.len() as u32;
+        let len_exp_sign = raw_exp_sign.len() as u8;
 
         // exponent
         let exp = raw_exp.as_bytes();
-        let len_exp = exp.len() as u32;
+        let len_exp = exp.len() as u8;
 
         let (disp_exp_upper, disp_exp_lower, disp_exp_sign, shift_exp_n, shift_exp_pos) = if EXP {
             let disp_exp_upper = if !raw_exp.is_empty() || format.has_exp_0 {
