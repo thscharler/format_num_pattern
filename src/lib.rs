@@ -881,13 +881,32 @@ pub mod core {
 
         let mut it = format.tok.iter();
         let mut jt = formatted.chars();
+
+        let mut t;
+        let mut c = None;
+        let mut consumed = true;
         loop {
             let Some(t) = it.next() else {
                 break;
             };
             let Some(c) = jt.next() else {
+            t = it.next();
+            if consumed {
+                c = jt.next();
+            } else {
+                consumed = true;
+            }
+
+            if t.is_none() && c.is_some() {
+                return Err(NumberFmtError::Parse);
+            } else if t.is_some() && c.is_none() {
+                    return Err(NumberFmtError::Parse);
+            } else if t.is_none() && c.is_none() {
                 break;
-            };
+            }
+
+            let t = t.expect("token");
+            let c = c.expect("char");
 
             match t {
                 Token::SignInt => {
@@ -946,6 +965,8 @@ pub mod core {
                         } else {
                             return Err(NumberFmtError::ParseInvalidGroupingSep);
                         }
+                    } else {
+                        consumed = false;
                     }
                 }
                 Token::DecimalSep => {
