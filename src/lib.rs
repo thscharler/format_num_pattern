@@ -351,7 +351,7 @@ impl NumberFormat {
     /// New format from pattern.
     pub fn new<S: AsRef<str>>(pattern: S) -> Result<Self, NumberFmtError> {
         let tok = Self::parse_tokens(pattern.as_ref())?;
-        Self::news_tok(tok, NumberSymbols::new())
+        Self::news_tok(tok, NumberSymbols::default())
     }
 
     /// New format from pattern + symbols
