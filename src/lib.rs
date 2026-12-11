@@ -1544,6 +1544,7 @@ pub fn formats_to<W: FmtWrite, Number: LowerExp + Display>(
 }
 
 /// Format a Number according to the format.
+#[deprecated(since = "0.10.0", note = "silently discards any error")]
 pub fn fmt<Number: LowerExp + Display>(number: Number, format: &NumberFormat) -> String {
     let mut out = String::new();
     _ = core::format_to(number, format, &format.sym, &mut out);
@@ -1551,6 +1552,7 @@ pub fn fmt<Number: LowerExp + Display>(number: Number, format: &NumberFormat) ->
 }
 
 /// Format a Number according to the format.
+#[deprecated(since = "0.10.0", note = "silently discards any error")]
 pub fn fmt_to<W: FmtWrite, Number: LowerExp + Display>(
     number: Number,
     format: &NumberFormat,
