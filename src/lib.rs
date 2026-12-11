@@ -603,7 +603,7 @@ impl NumberFormat {
     #[inline]
     pub fn fmt_u<Number: LowerExp + Display>(&self, number: Number) -> String {
         let mut out = String::new();
-        match core::format_to(number, self, self.sym(), &mut out) {
+        match core::format_to(number, self, &mut out) {
             Ok(_) => {}
             Err(e) => {
                 out.clear();
@@ -627,7 +627,7 @@ impl NumberFormat {
     pub fn fmt_u_str<Number: LowerExp + Display>(&mut self, number: Number) -> &str {
         let mut out = mem::take(&mut self.out);
         out.clear();
-        match core::format_to(number, self, self.sym(), &mut out) {
+        match core::format_to(number, self, &mut out) {
             Ok(_) => {}
             Err(e) => {
                 out.clear();
@@ -645,7 +645,7 @@ impl NumberFormat {
         number: Number,
     ) -> Result<String, NumberFmtError> {
         let mut out = String::new();
-        core::format_to(number, self, self.sym(), &mut out)?;
+        core::format_to(number, self, &mut out)?;
         Ok(out)
     }
 
@@ -656,7 +656,7 @@ impl NumberFormat {
         number: Number,
         out: &mut W,
     ) -> Result<(), NumberFmtError> {
-        core::format_to(number, self, self.sym(), out)
+        core::format_to(number, self, out)
     }
 
     /// Parse using the exact format.
@@ -698,7 +698,7 @@ where
         &self,
         pattern: &'a str,
         sym: &'a NumberSymbols,
-    ) -> Result<FormattedNumber<'a, Self>, NumberFmtError>;
+    ) -> Result<FormattedNumber<Self>, NumberFmtError>;
 
     /// Format using the [NumberFormat]
     fn fmt<'a>(&self, format: &'a NumberFormat) -> RefFormattedNumber<'a, Self>;
@@ -708,16 +708,15 @@ where
 /// Display trait.
 #[doc(hidden)]
 #[derive(Debug)]
-pub struct FormattedNumber<'a, Number> {
+pub struct FormattedNumber<Number> {
     num: Number,
     format: NumberFormat,
-    sym: &'a NumberSymbols,
 }
 
-impl<'a, Number: Copy + LowerExp + Display> Display for FormattedNumber<'a, Number> {
+impl<Number: Copy + LowerExp + Display> Display for FormattedNumber<Number> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match core::format_to(self.num, &self.format, self.sym, f) {
+        match core::format_to(self.num, &self.format, f) {
             Ok(_) => Ok(()),
             Err(_) => Err(fmt::Error),
         }
@@ -736,7 +735,7 @@ pub struct RefFormattedNumber<'a, Number> {
 impl<'a, Number: Copy + LowerExp + Display> Display for RefFormattedNumber<'a, Number> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match core::format_to(self.num, self.format, &self.format.sym, f) {
+        match core::format_to(self.num, self.format, f) {
             Ok(_) => Ok(()),
             Err(_) => Err(fmt::Error),
         }
@@ -747,15 +746,14 @@ macro_rules! define_fmt {
     ($t:ty) => {
         impl DisplayNumber for $t {
             #[inline]
-            fn format<'a>(
+            fn format(
                 &self,
-                pattern: &'a str,
-                sym: &'a NumberSymbols,
-            ) -> Result<FormattedNumber<'a, Self>, NumberFmtError> {
+                pattern: &str,
+                sym: &NumberSymbols,
+            ) -> Result<FormattedNumber<Self>, NumberFmtError> {
                 Ok(FormattedNumber {
                     num: *self,
-                    format: NumberFormat::new(pattern)?,
-                    sym,
+                    format: NumberFormat::news(pattern, *sym)?,
                 })
             }
 
@@ -1421,7 +1419,6 @@ pub mod core {
     pub fn format_to<W: FmtWrite, Number: LowerExp + Display>(
         number: Number,
         format: &NumberFormat,
-        sym: &NumberSymbols,
         out: &mut W,
     ) -> Result<(), NumberFmtError> {
         thread_local! {
@@ -1434,11 +1431,11 @@ pub mod core {
         let res = if format.has_exp {
             write!(raw, "{:.*e}", format.len_frac as usize, number)
                 .map_err(|_| NumberFmtError::Fmt)?;
-            map_num::<_, true>(raw.as_str(), format, sym, out)
+            map_num::<_, true>(raw.as_str(), format, &format.sym, out)
         } else {
             write!(raw, "{:.*}", format.len_frac as usize, number)
                 .map_err(|_| NumberFmtError::Fmt)?;
-            map_num::<_, false>(raw.as_str(), format, sym, out)
+            map_num::<_, false>(raw.as_str(), format, &format.sym, out)
         };
 
         match res {
@@ -1513,7 +1510,7 @@ pub fn format<Number: LowerExp + Display>(
 ) -> Result<String, NumberFmtError> {
     let fmt = NumberFormat::new(pattern)?;
     let mut out = String::new();
-    core::format_to(number, &fmt, fmt.sym(), &mut out)?;
+    core::format_to(number, &fmt, &mut out)?;
     Ok(out)
 }
 
@@ -1525,7 +1522,7 @@ pub fn format_to<W: FmtWrite, Number: LowerExp + Display>(
     out: &mut W,
 ) -> Result<(), NumberFmtError> {
     let fmt = NumberFormat::new(pattern)?;
-    core::format_to(number, &fmt, fmt.sym(), out)
+    core::format_to(number, &fmt, out)
 }
 
 /// Format a Number according to the format string.
@@ -1534,9 +1531,9 @@ pub fn formats<Number: LowerExp + Display>(
     pattern: &str,
     sym: &NumberSymbols,
 ) -> Result<String, NumberFmtError> {
-    let format = NumberFormat::new(pattern)?;
+    let format = NumberFormat::news(pattern, *sym)?;
     let mut out = String::new();
-    core::format_to(number, &format, sym, &mut out)?;
+    core::format_to(number, &format, &mut out)?;
     Ok(out)
 }
 
@@ -1547,15 +1544,15 @@ pub fn formats_to<W: FmtWrite, Number: LowerExp + Display>(
     sym: &NumberSymbols,
     out: &mut W,
 ) -> Result<(), NumberFmtError> {
-    let format = NumberFormat::new(pattern)?;
-    core::format_to(number, &format, sym, out)
+    let format = NumberFormat::news(pattern, *sym)?;
+    core::format_to(number, &format, out)
 }
 
 /// Format a Number according to the format.
 #[deprecated(since = "0.10.0", note = "silently discards any error")]
 pub fn fmt<Number: LowerExp + Display>(number: Number, format: &NumberFormat) -> String {
     let mut out = String::new();
-    _ = core::format_to(number, format, &format.sym, &mut out);
+    _ = core::format_to(number, format, &mut out);
     out
 }
 
@@ -1566,7 +1563,7 @@ pub fn fmt_to<W: FmtWrite, Number: LowerExp + Display>(
     format: &NumberFormat,
     out: &mut W,
 ) {
-    _ = core::format_to(number, format, &format.sym, out)
+    _ = core::format_to(number, format, out)
 }
 
 /// Parse using the NumberSymbols.
