@@ -270,6 +270,7 @@ pub struct NumberFormat {
 
 /// Errors
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[non_exhaustive]
 pub enum NumberFmtError {
     /// General formatting error. Mostly from `write!()`
     Fmt,
