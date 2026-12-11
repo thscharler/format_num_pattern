@@ -889,7 +889,14 @@ pub mod core {
             if t.is_none() && c.is_some() {
                 return Err(NumberFmtError::Parse);
             } else if t.is_some() && c.is_none() {
-                if matches!(t, Some(Token::Currency))
+                if matches!(t, Some(Token::GroupingSep(_, _)))
+                    && sym.decimal_grp.is_none()
+                    && it.next().is_none()
+                {
+                    // special case: terminating grouping separator
+                    // with '' as symbol.
+                    break;
+                } else if matches!(t, Some(Token::Currency))
                     && sym.currency_sym.is_empty()
                     && it.next().is_none()
                 {
