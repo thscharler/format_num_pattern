@@ -1,5 +1,6 @@
 use format_num_pattern as number;
 use format_num_pattern::{DisplayNumber, NumberFmtError, NumberFormat, NumberSymbols};
+use pure_rust_locales::Locale;
 use std::fmt;
 
 #[test]
@@ -200,4 +201,30 @@ fn test_currency() {
         number::parse_fmt::<u32>("Ru", &fmt2),
         Err(NumberFmtError::ParseInvalidCurrency)
     );
+}
+
+#[test]
+fn test_length() {
+    let sym = NumberSymbols::monetary(Locale::de_AT);
+
+    assert!(number::parse_format::<f32>("1234", "###", &sym).is_err());
+    assert!(number::parse_format::<f32>("1234", "####", &sym).is_ok());
+    assert!(number::parse_format::<f32>("1234", "#####", &sym).is_err());
+}
+
+#[test]
+fn test_currency_empty() {
+    let sym = NumberSymbols::monetary(Locale::POSIX);
+
+    let s = number::formats(1, "##$", &sym).expect("fine");
+    let m = number::parse_format::<u16>(&s, "##$", &sym).expect("fine");
+    assert_eq!(m, 1);
+
+    let s = number::formats(1, "\\!\\!##$\\!\\!", &sym).expect("fine");
+    let m = number::parse_format::<u16>(&s, "\\!\\!##$\\!\\!", &sym).expect("fine");
+    assert_eq!(m, 1);
+
+    let s = number::formats(1, "$##", &sym).expect("fine");
+    let m = number::parse_format::<u16>(&s, "$##", &sym).expect("fine");
+    assert_eq!(m, 1);
 }
