@@ -886,10 +886,6 @@ pub mod core {
         let mut c = None;
         let mut consumed = true;
         loop {
-            let Some(t) = it.next() else {
-                break;
-            };
-            let Some(c) = jt.next() else {
             t = it.next();
             if consumed {
                 c = jt.next();
@@ -900,7 +896,12 @@ pub mod core {
             if t.is_none() && c.is_some() {
                 return Err(NumberFmtError::Parse);
             } else if t.is_some() && c.is_none() {
+                if matches!(t, Some(Token::Currency)) && sym.currency_sym.is_empty() {
+                    // special case: empty currency at end of string.
+                    break;
+                } else {
                     return Err(NumberFmtError::Parse);
+                }
             } else if t.is_none() && c.is_none() {
                 break;
             }
@@ -1076,8 +1077,15 @@ pub mod core {
 
                 Token::Currency => {
                     let mut kt = sym.currency_sym.as_str().chars();
-                    let s = kt.next();
-                    if Some(c) != s {
+
+                    let sym_char = kt.next();
+                    // empty symbol is ok.
+                    if sym_char.is_none() {
+                        consumed = false;
+                        continue;
+                    }
+
+                    if Some(c) != sym_char {
                         return Err(NumberFmtError::ParseInvalidCurrency);
                     }
 
@@ -1086,11 +1094,11 @@ pub mod core {
                             None => {
                                 break;
                             }
-                            Some(s) => {
+                            Some(sym_char) => {
                                 let Some(c) = jt.next() else {
                                     return Err(NumberFmtError::ParseInvalidCurrency);
                                 };
-                                if c != s {
+                                if c != sym_char {
                                     return Err(NumberFmtError::ParseInvalidCurrency);
                                 }
                             }
