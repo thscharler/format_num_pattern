@@ -239,6 +239,8 @@ enum Token {
 /// Holds the pattern for the number format and some additional data.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct NumberFormat {
+    /// '+' sign used
+    has_plus_int_sign: bool,
     /// Minimum position where a sign can be placed. Just left of a `Token::Digit0`
     min_int_sign: u8,
     /// Number of integer digits.
@@ -368,6 +370,7 @@ impl NumberFormat {
         let mut has_dec_sep = false;
         let mut has_frac_0 = false;
         let mut has_int_sign = false;
+        let mut has_plus_int_sign = false;
         let mut min_int_sign = 0;
         let mut has_exp_sign = false;
         let mut min_exp_sign = 0;
@@ -420,6 +423,7 @@ impl NumberFormat {
                         return Err(NumberFmtError::ParseInvalidSign);
                     }
                     has_int_sign = true;
+                    has_plus_int_sign = true;
                 }
                 Token::SignExp => {
                     if has_exp_sign {
@@ -493,6 +497,7 @@ impl NumberFormat {
         }
 
         Ok(NumberFormat {
+            has_plus_int_sign,
             min_int_sign,
             len_int,
             min_exp_sign,
@@ -1150,7 +1155,11 @@ pub mod core {
 
         // sign
         let disp_sign = if raw_sign.is_empty() {
-            sym.positive_sym
+            if format.has_plus_int_sign {
+                '+'
+            } else {
+                sym.positive_sym
+            }
         } else {
             sym.negative_sym
         };
@@ -1231,11 +1240,8 @@ pub mod core {
                 }
                 Token::PlusInt => {
                     debug_assert!(!used_sign);
-                    if raw_sign.is_empty() {
-                        out.write_char('+')?;
-                    } else {
-                        out.write_char('-')?;
-                    }
+                    out.write_char(disp_sign)?;
+                    used_sign = true;
                 }
                 Token::GroupingSep(i, can_be_sign) => {
                     if skip_group {
