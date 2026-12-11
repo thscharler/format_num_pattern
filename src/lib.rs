@@ -29,23 +29,17 @@ pub struct NumberSymbols {
     // todo: zero-digit, infinity, nan
 }
 
+/// Defaults to `NumberSymbols::monetary(Locale::POSIX)`.
 impl Default for NumberSymbols {
     fn default() -> Self {
-        Self::new()
+        Self::monetary(Locale::POSIX)
     }
 }
 
 impl NumberSymbols {
-    pub const fn new() -> Self {
-        Self {
-            decimal_sep: '.',
-            decimal_grp: Some(','),
-            negative_sym: '-',
-            positive_sym: ' ',
-            exponent_upper_sym: 'E',
-            exponent_lower_sym: 'e',
-            currency_sym: CurrencySym::new("$"),
-        }
+    /// Same as `NumberSymbols::monetary(Locale::POSIX)`.
+    pub fn new() -> Self {
+        Self::default()
     }
 
     /// Uses the locale information provided by `pure_rust_locales`.
