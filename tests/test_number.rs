@@ -233,8 +233,18 @@ fn test_currency_empty() {
 fn test_plus() {
     let sym = NumberSymbols::monetary(Locale::POSIX);
 
-    let s = number::formats(-1, "+0", &sym).expect("fine");
-    dbg!(s);
+    assert_eq!(number::formats(-1, "+0", &sym).expect("fine"), "-1");
+    assert_eq!(number::formats(1, "+0", &sym).expect("fine"), "+1");
+}
+
+#[test]
+fn test_terminal_esc() {
+    let sym = NumberSymbols::monetary(Locale::POSIX);
+
+    assert_eq!(
+        number::formats(-1, "0\\", &sym),
+        Err(NumberFmtError::FmtEsc)
+    );
 }
 
 #[test]

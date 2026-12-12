@@ -280,6 +280,8 @@ pub enum NumberFmtError {
     FmtNoSign,
     /// Exponent is negative, but there is no place to show.
     FmtNoExpSign,
+    /// Invalid escape.
+    FmtEsc,
     /// General parse error. Mostly from `FromStr::parse()`
     Parse,
     /// Misplaced decimal separator in the pattern. Invalid decimal separator when parsing.
@@ -582,6 +584,10 @@ impl NumberFormat {
                 }
             };
             tok.push(mask);
+        }
+
+        if esc {
+            return Err(NumberFmtError::FmtEsc);
         }
 
         Ok(tok)
