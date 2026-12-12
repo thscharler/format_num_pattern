@@ -1,3 +1,7 @@
+# 1.0.1
+
+* fix: make map_num public
+
 # 1.0.0
 
 * refactor: remove pointless functions
