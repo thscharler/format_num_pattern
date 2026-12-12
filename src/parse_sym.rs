@@ -4,7 +4,13 @@ use std::fmt::Write;
 use std::str::FromStr;
 
 /// Parse the number only using the symbols for translation.
-/// Takes digits and some specials and ignores the rest.
+///
+/// Takes ASCII digits and translates a negative sign,
+/// the decimal separator and an exponent symbol back to
+/// a format that NUM::from_str() will understand.
+///
+/// Everything not recognized is simply ignored.
+///
 pub fn parse_sym<F: FromStr>(s: &str, sym: &NumberSymbols) -> Result<F, NumberFmtError> {
     thread_local! {
         static RAW: Cell<String> = const {Cell::new(String::new())};

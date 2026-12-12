@@ -257,12 +257,22 @@ impl Display for NumberFormat {
 
 impl NumberFormat {
     /// New format from pattern.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the pattern would need to write digits
+    /// to an offset >= 256 bytes.
     #[inline]
     pub fn new<S: AsRef<str>>(pattern: S) -> Result<Self, NumberFmtError> {
         parse_pattern(pattern.as_ref(), NumberSymbols::default())
     }
 
     /// New format from pattern + symbols
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the pattern would need to write digits
+    /// to an offset >= 256 bytes.
     #[inline]
     pub fn news<S: AsRef<str>>(pattern: S, sym: NumberSymbols) -> Result<Self, NumberFmtError> {
         parse_pattern(pattern.as_ref(), sym)
@@ -280,6 +290,11 @@ impl NumberFormat {
     ///
     /// The error is written to the result string using {:?}.
     /// So this one may be convenient in some situations, but not all.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
     #[inline]
     pub fn fmt_u<Number: LowerExp + Display>(&self, number: Number) -> String {
         let mut out = String::new();
@@ -299,6 +314,11 @@ impl NumberFormat {
     ///
     /// The error is written to the result string using {:?}.
     /// So this one may be convenient in some situations, but not all.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
     #[inline]
     pub fn fmt_u_to<Number: LowerExp + Display>(&self, number: Number, out: &mut String) {
         match fmt_to(number, self, out) {
@@ -311,6 +331,11 @@ impl NumberFormat {
     }
 
     /// Formats.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
     #[inline]
     pub fn fmt<Number: LowerExp + Display>(
         &self,
@@ -322,6 +347,11 @@ impl NumberFormat {
     }
 
     /// Formats to a buffer.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
     #[inline]
     pub fn fmt_to<Number: LowerExp + Display, W: FmtWrite>(
         &self,
@@ -333,7 +363,10 @@ impl NumberFormat {
 
     /// Parse using the exact format.
     ///
-    /// See [parse_sym] for an alternative..
+    /// __Error__
+    ///
+    /// This will fail if the string doesn't **exactly** match the pattern.
+    /// Use [parse_sym] if you need more flexibility.
     #[inline]
     pub fn parse<F: FromStr>(&self, s: &str) -> Result<F, NumberFmtError> {
         parse_fmt(s, self)
@@ -342,6 +375,14 @@ impl NumberFormat {
 
 /// Format a Number according to the format string.
 /// Uses the default symbols.
+///
+/// __Error__
+///
+/// This will fail if the pattern would need to write digits
+/// to an offset >= 256 bytes.
+///
+/// This will fail if the number produces and intermediary string
+/// longer than 256 bytes.
 pub fn format<Number: LowerExp + Display>(
     number: Number,
     pattern: &str,
@@ -353,6 +394,14 @@ pub fn format<Number: LowerExp + Display>(
 }
 
 /// Format a Number according to the format string.
+///
+/// __Error__
+///
+/// This will fail if the pattern would need to write digits
+/// to an offset >= 256 bytes.
+///
+/// This will fail if the number produces and intermediary string
+/// longer than 256 bytes.
 pub fn formats<Number: LowerExp + Display>(
     number: Number,
     pattern: &str,
@@ -365,6 +414,11 @@ pub fn formats<Number: LowerExp + Display>(
 }
 
 /// Parse the number according to the exact format.
+///
+/// __Error__
+///
+/// This will fail if the string doesn't **exactly** match the pattern.
+/// Use [parse_sym] if you need more flexibility.
 pub fn parse_format<F: FromStr>(
     s: &str,
     pattern: &str,

@@ -5,7 +5,12 @@ use std::cell::Cell;
 use std::cmp::max;
 use std::fmt::{Display, LowerExp, Write};
 
-/// Formats the number and writes the result to out.
+/// Formats the number and writes the result to a buffer.
+///
+/// __Error__
+///
+/// This will fail if the number produces and intermediary string
+/// longer than 256 bytes.
 pub fn fmt_to<W: Write, Number: LowerExp + Display>(
     number: Number,
     format: &NumberFormat,

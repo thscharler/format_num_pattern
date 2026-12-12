@@ -9,6 +9,8 @@ pub enum NumberFmtError {
     Fmt,
     /// Integer len of the source is too long.
     FmtLenInt,
+    /// Fraction len of the source is too long.
+    FmtLenFrac,
     /// Exponent len of the source is too long.
     FmtLenExp,
     /// Number is negative, but there is no place to show.
