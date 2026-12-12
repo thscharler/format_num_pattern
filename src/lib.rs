@@ -310,31 +310,6 @@ impl NumberFormat {
         }
     }
 
-    // /// Formats and unwraps any error internally.
-    // ///
-    // /// __Note__
-    // ///
-    // /// The error is written to the result string using {:?}.
-    // /// So this one may be convenient in some situations, but ...
-    // ///
-    // /// __Note__
-    // ///
-    // /// This renders to an internal buffer and returns a reference.
-    // #[inline]
-    // pub fn fmt_u_str<Number: LowerExp + Display>(&mut self, number: Number) -> &str {
-    //     let mut out = mem::take(&mut self.out);
-    //     out.clear();
-    //     match fmt_to(number, self, &mut out) {
-    //         Ok(_) => {}
-    //         Err(e) => {
-    //             out.clear();
-    //             _ = write!(out, "{:?}", e);
-    //         }
-    //     }
-    //     self.out = out;
-    //     self.out.as_str()
-    // }
-
     /// Formats.
     #[inline]
     pub fn fmt<Number: LowerExp + Display>(
@@ -357,7 +332,8 @@ impl NumberFormat {
     }
 
     /// Parse using the exact format.
-    /// See [ParseNumber::parse_sym()](crate::number::ParseNumber::parse_sym()]
+    ///
+    /// See [parse_sym] for an alternative..
     #[inline]
     pub fn parse<F: FromStr>(&self, s: &str) -> Result<F, NumberFmtError> {
         parse_fmt(s, self)
@@ -376,17 +352,6 @@ pub fn format<Number: LowerExp + Display>(
     Ok(out)
 }
 
-// /// Format a Number according to the format string.
-// /// Uses the default symbols.
-// pub fn format_to<W: FmtWrite, Number: LowerExp + Display>(
-//     number: Number,
-//     pattern: &str,
-//     out: &mut W,
-// ) -> Result<(), NumberFmtError> {
-//     let fmt = NumberFormat::new(pattern)?;
-//     fmt_to(number, &fmt, out)
-// }
-
 /// Format a Number according to the format string.
 pub fn formats<Number: LowerExp + Display>(
     number: Number,
@@ -398,48 +363,6 @@ pub fn formats<Number: LowerExp + Display>(
     fmt_to(number, &format, &mut out)?;
     Ok(out)
 }
-
-// /// Format a Number according to the format string.
-// pub fn xformats_to<W: FmtWrite, Number: LowerExp + Display>(
-//     number: Number,
-//     pattern: &str,
-//     sym: &NumberSymbols,
-//     out: &mut W,
-// ) -> Result<(), NumberFmtError> {
-//     let format = NumberFormat::news(pattern, *sym)?;
-//     fmt_to(number, &format, out)
-// }
-
-// /// Format a Number according to the format.
-// pub fn fmt<Number: LowerExp + Display>(
-//     number: Number,
-//     format: &NumberFormat,
-// ) -> Result<String, NumberFmtError> {
-//     let mut out = String::new();
-//     _ = fmt_to(number, format, &mut out);
-//     Ok(out)
-// }
-
-// /// Format a Number according to the format.
-// pub fn fmt_to<W: FmtWrite, Number: LowerExp + Display>(
-//     number: Number,
-//     format: &NumberFormat,
-//     out: &mut W,
-// ) -> Result<(), NumberFmtError> {
-//     fmt_to(number, format, out)
-// }
-
-// /// Parse using the NumberSymbols.
-// /// Parses the number after applying [core::clean_num]
-// pub fn parse_sym<F: FromStr>(s: &str, sym: &NumberSymbols) -> Result<F, NumberFmtError> {
-//     parse_sym(s, sym)
-// }
-
-// /// Parse using the NumberFormat.
-// /// Parses the number after applying [core::unmap_num]
-// pub fn xparse_fmt<F: FromStr>(s: &str, fmt: &NumberFormat) -> Result<F, NumberFmtError> {
-//     parse_fmt(s, fmt, &fmt.sym)
-// }
 
 /// Parse the number according to the exact format.
 pub fn parse_format<F: FromStr>(

@@ -16,15 +16,20 @@ The locale-data is provided by [pure_rust_locales](https://crates.io/crates/pure
 ## Requirements
 
 A number for this library is any type that is `LowerExp` + `Display`.
-The conversion to string is done via `format!("{}")` and `format!("{:e}")`,
-this string is split at '.' and 'e' and pattern is applied.
-The digits themselves are not validated to safe time.
+
+__Formatting__
+
+Any number is first converted to a string using `format!("{}")` or
+`format!("{:e}")`. Then the pattern is applied to this temp.
+
+__Parsing__
 
 Parsing needs `FromStr`.
 
 * `parse_sym()` only takes the symbols and removes everything from the
   input, that is not a digit or the decimal-separator. The result is handed
   to `FromStr`.
+
 * `parse_fmt()` takes a `NumberFormat` and requires an exact match for
   the pattern. The recognized parts are reassembled in the correct order
   and handed to `FromStr`.
@@ -36,28 +41,28 @@ use format_num_pattern as num;
 use format_num_pattern::Locale::de_AT_euro;
 use format_num_pattern::{NumberFormat, NumberSymbols};
 
-    // formats accordingly, uses POSIX symbols.
-    let s = num::format(4561.2234, "###,##0.00").expect("works");
-    assert_eq!(s, "  4561.22");
+// formats accordingly, uses POSIX symbols.
+let s = num::format(4561.2234, "###,##0.00").expect("works");
+assert_eq!(s, "  4561.22");
 
-    // uses symbols
-    let sym = NumberSymbols::monetary(de_AT_euro);
-    let s = num::formats(4561.2234, "$ ###,##0.00", &sym).expect("works");
-    assert_eq!(s.as_str(), "€   4\u{202f}561,22");
+// uses symbols
+let sym = NumberSymbols::monetary(de_AT_euro);
+let s = num::formats(4561.2234, "$ ###,##0.00", & sym).expect("works");
+assert_eq!(s.as_str(), "€   4\u{202f}561,22");
 
-    // prepared format
-    let sym = NumberSymbols::monetary(de_AT_euro);
-    let m2 = NumberFormat::news("$ ###,##0.00", sym).expect("works");
+// prepared format
+let sym = NumberSymbols::monetary(de_AT_euro);
+let m2 = NumberFormat::news("$ ###,##0.00", sym).expect("works");
 
-    let s = m2.fmt(4561.2234).expect("works");
-    assert_eq!(s.as_str(), "€   4\u{202f}561,22");
+let s = m2.fmt(4561.2234).expect("works");
+assert_eq!(s.as_str(), "€   4\u{202f}561,22");
 
-    // append to buf
-    let mut buf = String::new();
-    m2.fmt_to(4561.2234, &mut buf).expect("works");
-    buf.push(';');
-    m2.fmt_to(1729.2289, &mut buf).expect("works");
-    assert_eq!(buf.as_str(), "€   4\u{202f}561,22;€   1\u{202f}729,23");
+// append to buf
+let mut buf = String::new();
+m2.fmt_to(4561.2234, & mut buf).expect("works");
+buf.push(';');
+m2.fmt_to(1729.2289, & mut buf).expect("works");
+assert_eq!(buf.as_str(), "€   4\u{202f}561,22;€   1\u{202f}729,23");
 
 ```
 
