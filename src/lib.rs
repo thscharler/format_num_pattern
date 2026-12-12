@@ -668,121 +668,6 @@ impl NumberFormat {
     }
 }
 
-/// Parses a number from a &str.
-pub trait ParseNumber {
-    /// Parse the number after applying [core::clean_num()].
-    /// This removes everything but digits, decimal sym and sign and then parses.
-    /// Uses the given symbols for the translation.
-    fn parse_sym<F: FromStr>(&self, sym: &NumberSymbols) -> Result<F, NumberFmtError>;
-    /// Parse the number after applying [core::unmap_num()]
-    /// Creates a raw number by unapplying the exact pattern.
-    fn parse_fmt<F: FromStr>(&self, fmt: &NumberFormat) -> Result<F, NumberFmtError>;
-}
-
-impl ParseNumber for &str {
-    fn parse_sym<F: FromStr>(&self, sym: &NumberSymbols) -> Result<F, NumberFmtError> {
-        core::parse_sym(self, sym)
-    }
-
-    fn parse_fmt<F: FromStr>(&self, fmt: &NumberFormat) -> Result<F, NumberFmtError> {
-        core::parse_fmt(self, fmt, &fmt.sym)
-    }
-}
-
-/// Format a number according to a format string.
-pub trait DisplayNumber
-where
-    Self: Copy + LowerExp + Display,
-{
-    /// Format using the format-string. Uses the given symbols.
-    fn format<'a>(
-        &self,
-        pattern: &'a str,
-        sym: &'a NumberSymbols,
-    ) -> Result<FormattedNumber<Self>, NumberFmtError>;
-
-    /// Format using the [NumberFormat]
-    fn fmt<'a>(&self, format: &'a NumberFormat) -> RefFormattedNumber<'a, Self>;
-}
-
-/// Holds a temporary result from [DisplayNumber]. The only purpose is as anchor for the
-/// Display trait.
-#[doc(hidden)]
-#[derive(Debug)]
-pub struct FormattedNumber<Number> {
-    num: Number,
-    format: NumberFormat,
-}
-
-impl<Number: Copy + LowerExp + Display> Display for FormattedNumber<Number> {
-    #[inline]
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match core::format_to(self.num, &self.format, f) {
-            Ok(_) => Ok(()),
-            Err(_) => Err(fmt::Error),
-        }
-    }
-}
-
-/// Holds a temporary result from [DisplayNumber]. The only purpose is as anchor for the
-/// Display trait.
-#[doc(hidden)]
-#[derive(Debug)]
-pub struct RefFormattedNumber<'a, Number> {
-    num: Number,
-    format: &'a NumberFormat,
-}
-
-impl<'a, Number: Copy + LowerExp + Display> Display for RefFormattedNumber<'a, Number> {
-    #[inline]
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match core::format_to(self.num, self.format, f) {
-            Ok(_) => Ok(()),
-            Err(_) => Err(fmt::Error),
-        }
-    }
-}
-
-macro_rules! define_fmt {
-    ($t:ty) => {
-        impl DisplayNumber for $t {
-            #[inline]
-            fn format(
-                &self,
-                pattern: &str,
-                sym: &NumberSymbols,
-            ) -> Result<FormattedNumber<Self>, NumberFmtError> {
-                Ok(FormattedNumber {
-                    num: *self,
-                    format: NumberFormat::news(pattern, *sym)?,
-                })
-            }
-
-            #[inline]
-            fn fmt<'a>(&self, format: &'a NumberFormat) -> RefFormattedNumber<'a, Self> {
-                RefFormattedNumber { num: *self, format }
-            }
-        }
-    };
-}
-
-define_fmt!(f64);
-define_fmt!(f32);
-define_fmt!(u128);
-define_fmt!(u64);
-define_fmt!(u32);
-define_fmt!(u16);
-define_fmt!(u8);
-define_fmt!(i128);
-define_fmt!(i64);
-define_fmt!(i32);
-define_fmt!(i16);
-define_fmt!(i8);
-define_fmt!(usize);
-define_fmt!(isize);
-#[cfg(feature = "rust_decimal")]
-define_fmt!(Decimal);
-
 pub mod core {
     use crate::{Mode, NumberFmtError, NumberFormat, NumberSymbols, Token};
     use memchr::memchr;
@@ -1510,6 +1395,7 @@ pub mod core {
     }
 }
 
+// mark: 0
 /// Format a Number according to the format string.
 /// Uses the default symbols.
 pub fn format<Number: LowerExp + Display>(
@@ -1522,6 +1408,7 @@ pub fn format<Number: LowerExp + Display>(
     Ok(out)
 }
 
+// mark: 0
 /// Format a Number according to the format string.
 /// Uses the default symbols.
 pub fn format_to<W: FmtWrite, Number: LowerExp + Display>(
@@ -1533,6 +1420,8 @@ pub fn format_to<W: FmtWrite, Number: LowerExp + Display>(
     core::format_to(number, &fmt, out)
 }
 
+
+// mark: 0
 /// Format a Number according to the format string.
 pub fn formats<Number: LowerExp + Display>(
     number: Number,
@@ -1545,6 +1434,7 @@ pub fn formats<Number: LowerExp + Display>(
     Ok(out)
 }
 
+// mark: 0
 /// Format a Number according to the format string.
 pub fn formats_to<W: FmtWrite, Number: LowerExp + Display>(
     number: Number,
@@ -1556,6 +1446,7 @@ pub fn formats_to<W: FmtWrite, Number: LowerExp + Display>(
     core::format_to(number, &format, out)
 }
 
+// mark: 0
 /// Format a Number according to the format.
 #[deprecated(since = "0.10.0", note = "silently discards any error")]
 pub fn fmt<Number: LowerExp + Display>(number: Number, format: &NumberFormat) -> String {
@@ -1564,6 +1455,7 @@ pub fn fmt<Number: LowerExp + Display>(number: Number, format: &NumberFormat) ->
     out
 }
 
+// mark: 0
 /// Format a Number according to the format.
 #[deprecated(since = "0.10.0", note = "silently discards any error")]
 pub fn fmt_to<W: FmtWrite, Number: LowerExp + Display>(
@@ -1574,18 +1466,21 @@ pub fn fmt_to<W: FmtWrite, Number: LowerExp + Display>(
     _ = core::format_to(number, format, out)
 }
 
+// mark: 0
 /// Parse using the NumberSymbols.
 /// Parses the number after applying [core::clean_num]
 pub fn parse_sym<F: FromStr>(s: &str, sym: &NumberSymbols) -> Result<F, NumberFmtError> {
     core::parse_sym(s, sym)
 }
 
+// mark: 0
 /// Parse using the NumberFormat.
 /// Parses the number after applying [core::unmap_num]
 pub fn parse_fmt<F: FromStr>(s: &str, fmt: &NumberFormat) -> Result<F, NumberFmtError> {
     core::parse_fmt(s, fmt, &fmt.sym)
 }
 
+// mark: 0
 /// Parse using the NumberFormat.
 /// Parses the number after applying [core::unmap_num]
 pub fn parse_format<F: FromStr>(

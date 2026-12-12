@@ -1,5 +1,5 @@
 use format_num_pattern as number;
-use format_num_pattern::{DisplayNumber, NumberFmtError, NumberFormat, NumberSymbols};
+use format_num_pattern::{NumberFmtError, NumberFormat, NumberSymbols};
 use pure_rust_locales::Locale;
 use std::fmt;
 
@@ -102,54 +102,6 @@ fn test_format() {
     assert_eq!(number::format(-1234, "####-"), Ok("1234-".to_string()));
     assert_eq!(number::format(-1234, "#####-"), Ok(" 1234-".to_string()));
     assert_eq!(number::format(-1, "###00"), Ok("  -01".to_string()));
-}
-
-#[test]
-fn test_fmt() {
-    assert_eq!(
-        format!("{}", 32.format("####", &NumberSymbols::new()).expect("x")).to_string(),
-        "  32"
-    );
-    assert_eq!(
-        format!(
-            "{}",
-            32.23f64
-                .format("0000.00", &NumberSymbols::new())
-                .expect("x")
-        )
-        .to_string(),
-        "0032.23"
-    );
-    assert_eq!(
-        format!(
-            "{}",
-            32.23f64
-                .format("0000.00e-000", &NumberSymbols::new())
-                .expect("x")
-        )
-        .to_string(),
-        "0003.22e+001"
-    );
-    assert_eq!(
-        format!(
-            "{}",
-            32.23f64
-                .format("###0.00e###", &NumberSymbols::new())
-                .expect("x")
-        )
-        .to_string(),
-        "   3.22e1  "
-    );
-    assert_eq!(
-        format!(
-            "{}",
-            0.003223f64
-                .format("###0.00e###", &NumberSymbols::new())
-                .expect("x")
-        )
-        .to_string(),
-        "   3.22e-3 "
-    );
 }
 
 #[test]

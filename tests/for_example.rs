@@ -26,8 +26,4 @@ fn for_example() {
     buf.push(';');
     m2.fmt_to(1729.2289, &mut buf).expect("works");
     assert_eq!(buf.as_str(), "€   4\u{202f}561,22;€   1\u{202f}729,23");
-
-    // postfix fmt using the FormatNumber trait
-    use format_num_pattern::DisplayNumber;
-    assert_eq!(4561.2234f64.fmt(&m2).to_string(), "€   4\u{202f}561,22");
 }
