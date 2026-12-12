@@ -1,5 +1,6 @@
 use crate::lib_test::{Timing, Unit};
-use format_num_pattern::{NumberFormat, format_to};
+use format_num_pattern as num;
+use format_num_pattern::NumberFormat;
 use std::fmt::Write;
 
 mod lib_test;
@@ -24,15 +25,13 @@ fn bench_num() -> Result<(), anyhow::Error> {
 
     let fmt = NumberFormat::new("0.################")?;
     let mut out = String::new();
-    t.run_proc("fmt", || {
+    t.run_proc("fmt_to", || {
         _ = fmt.fmt_to(rand::random::<f64>(), &mut out);
         out.clear();
     });
 
-    let mut out = String::new();
-    t.run_proc("fmt+parse", || {
-        _ = format_to(rand::random::<f64>(), "0.################", &mut out);
-        out.clear();
+    t.run_proc("num:format", || {
+        _ = num::format(rand::random::<f64>(), "0.################");
     });
 
     println!("{}", t);

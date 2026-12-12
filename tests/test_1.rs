@@ -1,4 +1,4 @@
-use format_num_pattern::{parse_sym, NumberSymbols};
+use format_num_pattern::{NumberFormat, NumberSymbols, parse_sym};
 use pure_rust_locales::Locale;
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;

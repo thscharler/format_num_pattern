@@ -69,11 +69,6 @@ fn test_grouping() {
 
 #[test]
 fn test_sign() {
-    let fmt = NumberFormat::new("####").expect("x");
-    let mut str = String::new();
-    number::core::map_num::<_, false>("-.", &fmt, fmt.sym(), &mut str).expect("x");
-    assert_eq!(str, "   -");
-
     assert_eq!(number::format(-1, "####"), Ok("  -1".to_string()));
     assert_eq!(number::format(-1, "###0"), Ok("  -1".to_string()));
     assert_eq!(number::format(-1, "##00"), Ok(" -01".to_string()));

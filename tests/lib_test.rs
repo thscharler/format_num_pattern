@@ -1,6 +1,5 @@
 #![allow(dead_code, unreachable_pub)]
 
-use std::cmp::min;
 use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 use std::hint::black_box;
