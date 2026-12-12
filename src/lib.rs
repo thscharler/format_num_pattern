@@ -20,6 +20,11 @@ pub use crate::parse_fmt::parse_fmt;
 pub use crate::parse_sym::parse_sym;
 pub use pure_rust_locales::Locale;
 
+pub mod fmt_util {
+    //! Exposes some internals that might be useful.
+    pub use crate::fmt_to::map_num;
+}
+
 /// Symbols for number formatting.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct NumberSymbols {

@@ -48,7 +48,7 @@ pub fn fmt_to<W: Write, Number: LowerExp + Display>(
 /// The raw number should be in a format produced by the format! macro. decimal point is '.',
 /// exponent is 'e' and negative sign is '-'.
 #[inline]
-fn map_num<W: Write, const EXP: bool>(
+pub fn map_num<W: Write, const EXP: bool>(
     raw: &str,
     format: &NumberFormat,
     out: &mut W,
