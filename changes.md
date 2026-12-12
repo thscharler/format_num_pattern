@@ -1,3 +1,7 @@
+# 1.0.2
+
+* feat: add BufferedFormat with an internal buffer producing &str.
+
 # 1.0.1
 
 * fix: make map_num public
@@ -10,7 +14,7 @@
     * formats_to()
     * fmt()
 
-* refactor: make NumberFormat::new() non const, can't do a 
+* refactor: make NumberFormat::new() non const, can't do a
   const NumberFormat anyway.
 
 * refactor: limit the output string to about 256 bytes.
