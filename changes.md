@@ -1,19 +1,33 @@
 # 1.0.0
 
-* deprecate: fmt() and fmt_to(), those hide errors.
+* refactor: remove pointless functions
+    * fmt_u_str()
+    * format_to()
+    * formats_to()
+    * fmt()
+
+* refactor: make NumberFormat::new() non const, can't do a 
+  const NumberFormat anyway.
+
+* refactor: limit the output string to about 256 bytes.
+  this limits the output index for digits and allows u8
+  for a lot of things.
+* refactor: removed all the extension traits. mostly pointless fluff.
+
+* refactor: fmt_to() reports an error now.
 
 * fix: fail on mismatch of parsed string-len and pattern.
 * fix: assert the maximum string len for CurrencySym.
 * fix: use POSIX locale as default, fixed bugs with
   an empty money symbol and with an empty grouping symbol
-* fix: Change internal indexes to u8 and limit input string
-  and pattern to < 256.
-* fix: NumberFmtError should be non_exhaustive.
-* fix: terminal '\\' should err.
+* fix: a terminal '\' in a pattern is an error.
 * fix: terminal ',' with POSIX should be fine.
 
-* refactor: make NumberFormat::new() non const.
-* refactor: core::format_to() should always use the symbols from the NumberFormat.
+* fix: NumberFmtError should be non_exhaustive.
+* fix: Display mismatch.
+
+* refactor: remove all double passing of symbols once
+  as part of the NumberFormat and one extra.
 
 # 0.9.7
 
