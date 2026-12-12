@@ -378,6 +378,111 @@ impl NumberFormat {
     }
 }
 
+/// A variant of the number-format with an internal buffer.
+///
+/// Returns `&str` instead of String.
+#[derive(Debug, Default, Clone, Eq)]
+pub struct BufferedFormat {
+    buf: String,
+    format: NumberFormat,
+}
+
+impl PartialEq for BufferedFormat {
+    fn eq(&self, other: &Self) -> bool {
+        self.format.eq(&other.format)
+    }
+}
+
+impl BufferedFormat {
+    /// New format from pattern.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the pattern would need to write digits
+    /// to an offset >= 256 bytes.
+    #[inline]
+    pub fn new<S: AsRef<str>>(pattern: S) -> Result<Self, NumberFmtError> {
+        Ok(Self {
+            buf: Default::default(),
+            format: parse_pattern(pattern.as_ref(), NumberSymbols::default())?,
+        })
+    }
+
+    /// New format from pattern + symbols
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the pattern would need to write digits
+    /// to an offset >= 256 bytes.
+    #[inline]
+    pub fn news<S: AsRef<str>>(pattern: S, sym: NumberSymbols) -> Result<Self, NumberFmtError> {
+        Ok(Self {
+            buf: Default::default(),
+            format: parse_pattern(pattern.as_ref(), sym)?,
+        })
+    }
+
+    /// Symbols
+    #[inline]
+    pub fn sym(&self) -> &NumberSymbols {
+        &self.format.sym
+    }
+
+    /// Formats and dumps any error.
+    ///
+    /// __Return__
+    ///
+    /// Returns a reference to an internal buffer.
+    ///
+    /// __Caution__
+    ///
+    /// The error is written to the result string using {:?}.
+    /// So this one may be convenient in some situations, but not all.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
+    #[inline]
+    pub fn fmt_u<Number: LowerExp + Display>(&mut self, number: Number) -> &str {
+        self.buf.clear();
+        match fmt_to(number, &self.format, &mut self.buf) {
+            Ok(_) => {}
+            Err(e) => {
+                self.buf.clear();
+                _ = write!(self.buf, "{:?}", e);
+            }
+        }
+        &self.buf
+    }
+
+    /// Formats to an internal buffer and returns a reference.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the number produces and intermediary string
+    /// longer than 256 bytes.
+    #[inline]
+    pub fn fmt<Number: LowerExp + Display>(
+        &mut self,
+        number: Number,
+    ) -> Result<&str, NumberFmtError> {
+        fmt_to(number, &self.format, &mut self.buf)?;
+        Ok(&self.buf)
+    }
+
+    /// Parse using the exact format.
+    ///
+    /// __Error__
+    ///
+    /// This will fail if the string doesn't **exactly** match the pattern.
+    /// Use [parse_sym] if you need more flexibility.
+    #[inline]
+    pub fn parse<F: FromStr>(&self, s: &str) -> Result<F, NumberFmtError> {
+        parse_fmt(s, &self.format)
+    }
+}
+
 /// Format a Number according to the format string.
 /// Uses the default symbols.
 ///
