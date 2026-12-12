@@ -131,23 +131,19 @@ pub(crate) fn parse_pattern(
         return Err(NumberFmtError::FmtEsc);
     }
 
-    if tok.len() >= 256 {
-        return Err(NumberFmtError::Fmt);
-    }
-
     let mut has_exp = false;
     let mut has_exp_0 = false;
     let mut has_dec_sep = false;
     let mut has_frac_0 = false;
     let mut has_int_sign = false;
-    let mut min_int_sign = 0;
+    let mut min_int_sign = 0u8;
     let mut has_exp_sign = false;
-    let mut min_exp_sign = 0;
-    let mut len_frac = 0;
-    let mut len_int = 0;
-    let mut len_exp = 0;
+    let mut min_exp_sign = 0u8;
+    let mut len_frac = 0u8;
+    let mut len_int = 0u8;
+    let mut len_exp = 0u8;
+    let mut idx_frac = 0u8;
 
-    let mut idx_frac = 0;
     for t in tok.iter_mut() {
         match t {
             Token::DecimalSep | Token::DecimalSepAlways => {
@@ -158,20 +154,32 @@ pub(crate) fn parse_pattern(
             }
             Token::Digit0(Mode::Fraction, x) => {
                 has_frac_0 = true;
-                len_frac += 1;
+                len_frac = len_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
                 *x = idx_frac;
-                idx_frac += 1;
+                idx_frac = idx_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
             }
             Token::Digit(Mode::Fraction, x) => {
-                len_frac += 1;
+                len_frac = len_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
                 *x = idx_frac;
-                idx_frac += 1;
+                idx_frac = idx_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
             }
             Token::Numeric(Mode::Fraction, x, sign) => {
-                len_frac += 1;
+                len_frac = len_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
                 *x = idx_frac;
                 *sign = false;
-                idx_frac += 1;
+                idx_frac = idx_frac
+                    .checked_add(1u8)
+                    .ok_or(NumberFmtError::FmtLenFrac)?;
             }
 
             Token::ExponentLower | Token::ExponentUpper => {
@@ -209,28 +217,28 @@ pub(crate) fn parse_pattern(
             _ => {}
         }
     }
-    let mut idx_int = 0;
-    let mut idx_exp = 0;
+    let mut idx_int = 0u8;
+    let mut idx_exp = 0u8;
     let mut was_grp = false;
     for t in tok.iter_mut().rev() {
         match t {
             Token::Digit0(Mode::Integer, x) => {
-                len_int += 1;
-                min_int_sign = idx_int + 1;
+                len_int = len_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
+                min_int_sign = idx_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
                 *x = idx_int;
-                idx_int += 1;
+                idx_int = idx_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
             }
             Token::Digit(Mode::Integer, x) => {
-                len_int += 1;
-                min_int_sign = idx_int + 1;
+                len_int = len_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
+                min_int_sign = idx_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
                 *x = idx_int;
-                idx_int += 1;
+                idx_int = idx_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
             }
             Token::Numeric(Mode::Integer, x, sign) => {
-                len_int += 1;
+                len_int = len_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
                 *x = idx_int;
                 *sign = !has_int_sign && (sym.decimal_grp.is_none() || !was_grp);
-                idx_int += 1;
+                idx_int = idx_int.checked_add(1u8).ok_or(NumberFmtError::FmtLenInt)?;
             }
 
             Token::GroupingSep(x, sign) => {
@@ -239,23 +247,23 @@ pub(crate) fn parse_pattern(
             }
 
             Token::Digit0(Mode::Exponent, x) => {
-                len_exp += 1;
+                len_exp = len_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
                 has_exp_0 = true;
-                min_exp_sign = idx_exp + 1;
+                min_exp_sign = idx_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
                 *x = idx_exp;
-                idx_exp += 1;
+                idx_exp = idx_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
             }
             Token::Digit(Mode::Exponent, x) => {
-                len_exp += 1;
+                len_exp = len_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
                 min_exp_sign = idx_exp;
                 *x = idx_exp;
-                idx_exp += 1;
+                idx_exp = idx_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
             }
             Token::Numeric(Mode::Exponent, x, sign) => {
-                len_exp += 1;
+                len_exp = len_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
                 *x = idx_exp;
                 *sign = !has_exp_sign;
-                idx_exp += 1;
+                idx_exp = idx_exp.checked_add(1u8).ok_or(NumberFmtError::FmtLenExp)?;
             }
 
             _ => {}
