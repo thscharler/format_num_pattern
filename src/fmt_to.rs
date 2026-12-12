@@ -384,7 +384,7 @@ fn split_num(value: &str) -> (&str, &str, &str, &str, &str) {
 #[cfg(test)]
 mod test {
     use crate::NumberFormat;
-    use crate::format_to::map_num;
+    use crate::fmt_to::map_num;
 
     #[test]
     fn special_1() {

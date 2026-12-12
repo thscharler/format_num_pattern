@@ -9,13 +9,13 @@ use std::fmt::{Debug, Display, Formatter, LowerExp, Write as FmtWrite};
 use std::str::{FromStr, from_utf8_unchecked};
 
 mod error;
-mod format_to;
+mod fmt_to;
 mod parse_fmt;
 mod parse_sym;
 mod pattern;
 
 pub use crate::error::NumberFmtError;
-pub use crate::format_to::fmt_to;
+pub use crate::fmt_to::fmt_to;
 pub use crate::parse_fmt::parse_fmt;
 pub use crate::parse_sym::parse_sym;
 pub use pure_rust_locales::Locale;
