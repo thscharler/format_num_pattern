@@ -1,14 +1,19 @@
-# 0.10.0
+# 1.0.0
 
 * deprecate: fmt() and fmt_to(), those hide errors.
-* fix: empty symbols are a thing.
+
 * fix: fail on mismatch of parsed string-len and pattern.
-* fix: assert the string len for CurrencySym.
+* fix: assert the maximum string len for CurrencySym.
+* fix: use POSIX locale as default, fixed bugs with
+  an empty money symbol and with an empty grouping symbol
+* fix: Change internal indexes to u8 and limit input string
+  and pattern to < 256.
+* fix: NumberFmtError should be non_exhaustive.
+* fix: terminal '\\' should err.
+* fix: terminal ',' with POSIX should be fine.
+
 * refactor: make NumberFormat::new() non const.
-* fix: use POSIX locale for default format.
-* fix: change internal indexes to u8. limit input string and pattern to < 256.
-* fix: NumberFmtError is non_exhaustive
-* break: core::format_to() always uses the symbols from the NumberFormat.
+* refactor: core::format_to() should always use the symbols from the NumberFormat.
 
 # 0.9.7
 

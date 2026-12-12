@@ -1,5 +1,5 @@
 use crate::lib_test::{Timing, Unit};
-use format_num_pattern::{format_to, NumberFormat};
+use format_num_pattern::{NumberFormat, format_to};
 use std::fmt::Write;
 
 mod lib_test;
@@ -8,8 +8,8 @@ mod lib_test;
 fn bench_num() -> Result<(), anyhow::Error> {
     let mut t = Timing::default()
         .skip(10)
-        .runs(100000)
-        .unit(Unit::Microsecond);
+        .runs(1000000)
+        .unit(Unit::Nanosecond);
 
     let mut out = String::new();
     t.run_proc("std", || {
@@ -24,13 +24,13 @@ fn bench_num() -> Result<(), anyhow::Error> {
 
     let fmt = NumberFormat::new("0.################")?;
     let mut out = String::new();
-    t.run_proc("fmt_prep", || {
+    t.run_proc("fmt", || {
         _ = fmt.fmt_to(rand::random::<f64>(), &mut out);
         out.clear();
     });
 
     let mut out = String::new();
-    t.run_proc("fmt", || {
+    t.run_proc("fmt+parse", || {
         _ = format_to(rand::random::<f64>(), "0.################", &mut out);
         out.clear();
     });

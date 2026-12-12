@@ -1,9 +1,10 @@
 #![allow(dead_code, unreachable_pub)]
 
+use std::cmp::min;
 use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 use std::hint::black_box;
-use std::io::{stdout, Write};
+use std::io::{Write, stdout};
 use std::time::Instant;
 use std::{fs, mem};
 
@@ -62,21 +63,25 @@ impl Timing {
         Self::default()
     }
 
+    /// Skip the first n results.
     pub fn skip(mut self, skip: usize) -> Self {
         self.skip = skip;
         self
     }
 
+    /// Run N times.
     pub fn runs(mut self, runs: usize) -> Self {
         self.runs = runs;
         self
     }
 
+    /// Each run has an extra loop, this is the divider.
     pub fn divider(mut self, divider: u64) -> Self {
         self.divider = divider;
         self
     }
 
+    /// Output unit.
     pub fn unit(mut self, unit: Unit) -> Self {
         self.unit = unit;
         self
@@ -100,6 +105,11 @@ impl Timing {
         assert!(self.runs > 0);
         assert!(self.divider > 0);
 
+        let dot_n = self.runs / 50;
+
+        self.samples
+            .reserve(self.runs.saturating_sub(self.samples.capacity()));
+
         print!("run {} ", name);
 
         let mut run_bench = move || {
@@ -108,7 +118,7 @@ impl Timing {
             (now.elapsed(), result)
         };
 
-        let mut n = 1;
+        let mut n = 0;
         let result = loop {
             let (elapsed, result) = black_box(run_bench());
 
@@ -119,14 +129,13 @@ impl Timing {
             } else {
                 result
             };
-            if n > self.skip + self.runs {
+            if n >= self.skip + self.runs {
                 break result;
             }
 
             n += 1;
 
-            let d = 10usize.pow(n.ilog10());
-            if n % d == 0 {
+            if n.is_multiple_of(dot_n) {
                 print!(".");
             }
             let _ = stdout().flush();
@@ -164,19 +173,23 @@ impl Timing {
         self.run_bench(name, bench, |_t, result| result, |_t, _name| {})
     }
 
+    /// run count.
     pub fn n(&self, name: &str) -> usize {
         self.summed.get(name).expect("sample").len()
     }
 
+    /// total.
     pub fn sum(&self, name: &str) -> f64 {
         self.summed.get(name).expect("sample").iter().sum()
     }
 
+    /// mean
     pub fn mean(&self, name: &str) -> f64 {
         self.summed.get(name).expect("sample").iter().sum::<f64>()
             / self.summed.get(name).expect("sample").len() as f64
     }
 
+    /// median
     pub fn median(&self, name: &str) -> (f64, f64, f64) {
         let mut s = self.summed.get(name).expect("sample").clone();
         s.sort_by(|v, w| v.total_cmp(w));
@@ -196,7 +209,7 @@ impl Timing {
             .iter()
             .map(|v| (*v - mean).abs())
             .sum::<f64>();
-        lin_sum / self.summed.len() as f64
+        lin_sum / self.summed.get(name).expect("sample").len() as f64
     }
 
     pub fn std_dev(&self, name: &str) -> f64 {
@@ -208,7 +221,7 @@ impl Timing {
             .iter()
             .map(|v| (*v - mean) * (*v - mean))
             .sum::<f64>();
-        (std_sum / self.summed.len() as f64).sqrt()
+        (std_sum / self.summed.get(name).expect("sample").len() as f64).sqrt()
     }
 }
 
@@ -234,6 +247,12 @@ impl Display for Timing {
         )?;
         writeln!(f, "|:---|:---|:---|:---|:---|:---|:---|:---|:---|")?;
 
+        let mut best = f64::MAX;
+        for name in self.summed.keys() {
+            let sum = self.sum(name);
+            best = if sum < best { sum } else { best };
+        }
+
         for name in self.summed.keys() {
             let n = self.n(name);
             let sum = self.sum(name);
@@ -244,9 +263,10 @@ impl Display for Timing {
 
             writeln!(
                 f,
-                "| {} | {} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} |",
+                "| {} | {} | {:.1}x | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} | {:.2}{} |",
                 name,
                 n,
+                sum / best,
                 self.unit.conv(sum),
                 self.unit,
                 self.unit.conv(m0),
