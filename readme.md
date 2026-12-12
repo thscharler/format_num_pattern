@@ -36,8 +36,6 @@ use format_num_pattern as num;
 use format_num_pattern::Locale::de_AT_euro;
 use format_num_pattern::{NumberFormat, NumberSymbols};
 
-#[test]
-fn for_example() {
     // formats accordingly, uses POSIX symbols.
     let s = num::format(4561.2234, "###,##0.00").expect("works");
     assert_eq!(s, "  4561.22");
@@ -61,10 +59,6 @@ fn for_example() {
     m2.fmt_to(1729.2289, &mut buf).expect("works");
     assert_eq!(buf.as_str(), "€   4\u{202f}561,22;€   1\u{202f}729,23");
 
-    // postfix fmt using the DisplayNumber trait
-    use format_num_pattern::DisplayNumber;
-    assert_eq!(4561.2234f64.fmt(&m2).to_string(), "€   4\u{202f}561,22");
-}
 ```
 
 ## Patterns
