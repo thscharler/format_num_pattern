@@ -19,7 +19,7 @@ rust_decimal = ["dep:rust_decimal", "dep:rust_decimal_macros"]
 [dependencies]
 pure-rust-locales = "0.8"
 # log = "0.4"
-memchr = "2.7.2"
+memchr = "2.8.4"
 
 rust_decimal = { version = "1.34", optional = true }
 rust_decimal_macros = { version = "1.34", optional = true }
